@@ -111,6 +111,11 @@ summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:n
 button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
 @media print{.top,#nav,#ses,.car,.tb .sc,.tb .pr,.tb .chip,.tb select,#ts,.hint,.nt{display:none!important}html,body{background:#fff;color:#000}body::before{display:none}main{padding:0}.w,.card{box-shadow:none;background:none;backdrop-filter:none}.qn{border:0;background:none}}
+
+.nb{display:flex;gap:14px;align-items:center;justify-content:space-between;border-left:4px solid var(--wa)}.nb.er{border-left-color:var(--er)}.nb p{margin:4px 0}
+.frm{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+#nf input,#nf textarea{padding:9px 14px;border:1px solid var(--bd);border-radius:12px;background:var(--glass);color:var(--ink);font:inherit}#nf textarea{width:100%;resize:vertical}#nf input:focus,#nf textarea:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 4px color-mix(in srgb,var(--ac) 18%,transparent)}
+.ro td{padding:7px 10px}
 </style></head><body>
 <header class="top"><div class="logo"><span class="mk" id="lg"></span><span>Ключи</span><small id="cn"></small></div><nav id="nav" aria-label="Разделы"></nav><label class="sb"><span class="si" id="si"></span><input id="q" type="search" placeholder="Номер ключа или марка (клавиша /)"></label><span class="sp"></span><span id="sy" class="mu"></span><div class="th" id="th"></div><span id="ses"></span><div id="prog"></div></header>
 <main id="main"></main>
@@ -134,7 +139,7 @@ const D_KEREG=[{"id":"1A","rooms":[{"n":1,"g":1,"r":1,"h":1,"e":1,"lock":"KALE",
 const SEED=true;/* для Туран и Кереге стартовые значения берутся из ваших Excel; false = начинать с нуля как в Перманенте */
 const CAMPS={permanent:{id:'permanent',name:'Перманент',D:D_PERM,seed:false},turan:{id:'turan',name:'Туран',D:D_TURAN,seed:SEED},kereg:{id:'kereg',name:'Кереге',D:D_KEREG,seed:SEED}};
 const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let D=[],R=[],S=null,CAMP=null,USER=null,SUMM={},HDEL=[];
+let D=[],R=[],S=null,CAMP=null,USER=null,SUMM={},HDEL=[],ROLE='user',NOTES=[],ADM={},unsubN=null;
 const NORM=5,sum=a=>a[0]+a[1]+a[2]+a[3];
 let V={t:'home'};
 function init(){const c={},m={};R.forEach(x=>{if(CAMP.seed){c[x.id]=[x.r.g,x.r.r,x.r.h,x.r.e];const b=base(x);m[x.id]={lock:b.lock,code:b.code}}else{c[x.id]=[0,0,0,0];m[x.id]={lock:'',code:''}}});return{c,m,ses:null,hist:[]}}
@@ -151,7 +156,7 @@ const fmt=s=>{const p=s.split('-');return +p[2]+' '+MN[p[1]-1]};
 
 const svg=p=>'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
 const P={g:'<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',h:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',t:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/>',d:'<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
- o:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/>',light:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>',dark:'<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',auto:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+ s2:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',o:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/>',light:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>',dark:'<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',auto:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
  k:'<circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v4M15 12v3"/>',l:'<path d="M15 5l-7 7 7 7"/>',r:'<path d="M9 5l7 7-7 7"/>',w:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.1"/>',u:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',p:'<path d="M7 9V3h10v6M7 17H4v-7h16v7h-3"/><rect x="7" y="14" width="10" height="7"/>',s:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>'};
 $('#lg').innerHTML=svg(P.k);$('#si').innerHTML=svg(P.s);
 const U=[],badL=()=>R.filter(x=>x.b!='MF'&&sum(S.c[x.id])!=NORM);
@@ -204,15 +209,15 @@ function vBr(){const rows=S.br.map(b=>{const n=cnt(b);return '<tr><td><b>'+(S.br
 function vData0(){return '<div class="card"><b>Отчёт и резервная копия</b><p>Отчёт в Excel: у Перманента по вашему исходному файлу, у остальных городков новый файл со сводкой и листом на каждый блок. Резервную копию скачивайте после каждой инвентаризации. Данные хранятся в браузере этого компьютера, а на второй ПК их переносят копией.</p><div class="acts"><button class="pr" data-a="xlsx">Отчёт в Excel</button><button class="sc" data-a="json">Скачать копию (JSON)</button><button class="sc" data-a="import">Загрузить копию</button><button class="sc" data-a="csv">Все блоки в CSV</button></div></div><div class="card"><b>Начать заново</b><p>Обнулит количество ключей и марки во всех комнатах и удалит историю. Блоки и список марок останутся.</p><button class="sc er" data-a="reset">Сбросить всё</button></div>'}
 
 function vData(){const on=document.documentElement.dataset.dense=='on';return '<div class="card"><b>Файл проживания (ADR)</b><p>Из листа «Список ADR» берётся число проживающих в каждой комнате и записывается в поле «Гость». '+(S.adr?'Последняя загрузка: '+esc(S.adr.name)+', '+new Date(S.adr.at).toLocaleString('ru-RU')+'.':'Файл ещё не загружали.')+'</p><button class="pr" data-a="adr">Загрузить файл проживания</button></div>'+vData0()+'<div class="card"><b>Вид таблиц</b><p>Плотный вид помещает больше комнат на экран. Клавиши: «/» — поиск, Ctrl+Z — отменить последнее изменение.</p><div class="acts"><button class="'+(on?'sc':'pr')+'" data-a="dense" data-t="off">Обычный</button><button class="'+(on?'pr':'sc')+'" data-a="dense" data-t="on">Плотный</button></div></div>'}
-function navR(){const nk=['hist','data','br','issues','all'].includes(V.t)?V.t:'home',bl=badL().length;$('#nav').innerHTML=[['home','g','Блоки'],['issues','w','Расхождения'],['hist','h','История'],['br','t','Марки'],['data','d','Данные'],['all','o','Итог ВГ']].map(n=>'<button data-v="'+n[0]+'" class="'+(n[0]==nk?'on':'')+'">'+svg(P[n[1]])+'<span>'+n[2]+'</span>'+(n[0]=='issues'&&bl?'<em>'+bl+'</em>':'')+'</button>').join('');placeInd();}
+function navR(){const nk=['hist','data','br','issues','all','adm'].includes(V.t)?V.t:'home',bl=badL().length;$('#nav').innerHTML=[['home','g','Блоки'],['issues','w','Расхождения'],['hist','h','История'],['br','t','Марки'],['data','d','Данные'],['all','o','Итог ВГ']].concat(ROLE=='admin'?[['adm','s2','Руководитель']]:[]).map(n=>'<button data-v="'+n[0]+'" class="'+(n[0]==nk?'on':'')+'">'+svg(P[n[1]])+'<span>'+n[2]+'</span>'+(n[0]=='issues'&&bl?'<em>'+bl+'</em>':'')+'</button>').join('');placeInd();}
 let LB='';
-function render(){if(!S)return;bpHide();const y=scrollY,nk=['hist','data','br','issues','all'].includes(V.t)?V.t:'home',bl=badL().length,pc=$('#cs'),sl=pc?pc.scrollLeft:null;
+function render(){if(!S)return;bpHide();const y=scrollY,nk=['hist','data','br','issues','all','adm'].includes(V.t)?V.t:'home',bl=badL().length,pc=$('#cs'),sl=pc?pc.scrollLeft:null;
  navR();$('#cn').textContent=CAMP.name;
  $('#th').innerHTML=[['auto','Авто'],['light','Светлая'],['dark','Тёмная']].map(k=>'<button data-a="theme" data-t="'+k[0]+'" title="'+k[1]+'" aria-label="'+k[1]+'" class="'+(curM()==k[0]?'on':'')+'">'+svg(P[k[0]])+'</button>').join('');
  const n=S.ses?Object.keys(S.ses.ok).length:0;
  $('#ses').innerHTML=(S.ses&&U.length?'<button class="sc" data-a="undo" title="Отменить (Ctrl+Z)">'+svg(P.u)+'</button>':'')+(S.ses?'<span class="sess">Идёт инвентаризация</span><button class="pr" data-a="finish">Завершить</button>':'<button class="pr" data-a="start">Начать инвентаризацию</button>');
  $('#prog').innerHTML='';
- $('#main').innerHTML=({home:vHome,block:vBlock,search:vSearch,hist:vHist,br:vBr,data:vData,issues:vIssues,all:vAll})[V.t]();
+ $('#main').innerHTML=banner()+({home:vHome,block:vBlock,search:vSearch,hist:vHist,br:vBr,data:vData,issues:vIssues,all:vAll,adm:vAdm})[V.t]();
  const c=$('#cs'),a=c&&$('.cc.on');if(c&&a){c.scrollLeft=(sl!=null&&LB==V.id)?sl:a.offsetLeft-(c.clientWidth-a.offsetWidth)/2;LB=V.id}
   scrollTo(0,y);fx()}
 
@@ -242,7 +247,7 @@ function zip(E){const te=new TextEncoder(),P=[],C=[];let off=0;
 async function inflate(b){return new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())}
 function finish(){const un=0;if(!confirm('Завершить инвентаризацию и сохранить её в историю?'))return;
  let have=0,iss=[];R.forEach(x=>{if(x.b=='MF')return;const a=S.c[x.id],t=sum(a);have+=t;if(t!=NORM)iss.push([x.id,...a])});
- S.hist.push({due:S.ses.due,at:new Date().toISOString(),snap:Object.assign({},S.c),m:Object.assign({},S.m),un,issues:iss,have,exp:R.filter(x=>x.b!='MF').length*NORM});S.ses=null;save();V={t:'hist'};render()}
+ S.hist.push({due:S.ses.due,at:new Date().toISOString(),snap:Object.assign({},S.c),m:Object.assign({},S.m),un,issues:iss,have,exp:R.filter(x=>x.b!='MF').length*NORM});S.ses=null;save();markDone();V={t:'hist'};render()}
 document.addEventListener('click',e=>{const t=e.target.closest('button,[data-go]');if(!t)return;const d=t.dataset;
  if(d.car){$('#cs').scrollBy({left:d.car*280,behavior:'smooth'});return}
  if(d.v){V={t:d.v};$('#q').value='';scrollTo(0,0)}
@@ -254,6 +259,15 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-go]
  else if(d.a=='theme')setTheme(d.t)
  else if(d.a=='start'){S.ses={due:ymd(new Date()),start:new Date().toISOString(),ok:{},dd:1};R.forEach(x=>{if(x.b!='MF'){S.c[x.id][2]=1;S.c[x.id][3]=1}});save()}
  else if(d.a=='finish')finish();
+ else if(d.a=='admcamp'){V={t:'adm',cp:d.cp};admLoad(d.cp);scrollTo(0,0)}
+ else if(d.a=='admback'){V={t:'adm'};scrollTo(0,0)}
+ else if(d.a=='admref')admLoad(d.cp)
+ else if(d.a=='admbad')V.ab=V.ab===false
+ else if(d.a=='sendnote')sendNote()
+ else if(d.a=='delnote'){if(confirm('Удалить задание?'))db.collection('notices').doc(d.nid).delete()}
+ else if(d.a=='seen')db.collection('notices').doc(d.nid).update({seen:true})
+ else if(d.a=='csvall')csvAll()
+ else if(d.a=='notif'){if(!window.Notification)toast('Браузер не поддерживает уведомления');else Notification.requestPermission().then(p=>toast(p=='granted'?'Уведомления включены':'Уведомления не разрешены'))}
  else if(d.a=='logout'){logout();return}
  else if(d.a=='back')V={t:'home'};
  else if(d.a=='all'){if(confirm('Отметить проверенными все комнаты блока '+V.id+' с текущими значениями?'))R.filter(x=>x.b==V.id).forEach(x=>S.ses.ok[x.id]=1);save()}
@@ -350,15 +364,15 @@ const nf=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0');
 function vAll(){const all=Object.assign({},SUMM,{[CAMP.id]:mySumm()}),ids=Object.keys(CAMPS).filter(k=>all[k]);
  let H=0,E=0,B=0;const W=[0,0,0,0];ids.forEach(k=>{const a=all[k];H+=a.have;E+=a.exp;B+=a.bad;(a.W||[]).forEach((v,i)=>W[i]+=v)});
  const pc=E?Math.round(H/E*100):0,nm=['Гости','Ресепшн','Горничные','Аварийный'];
- let h='<div class="card prof"><div><b>'+esc(USER.email)+'</b><p class="mu" style="margin:2px 0 0">Ваш городок: '+esc(CAMP.name)+'</p></div><span class="sp"></span><button class="sc" data-a="logout">Выйти</button></div>';
+ let h='<div class="card prof"><div><b>'+esc(USER.email)+'</b><p class="mu" style="margin:2px 0 0">Ваш городок: '+esc(CAMP.name)+(ROLE=='admin'?' · руководитель':'')+'</p></div><span class="sp"></span>'+(ROLE=='admin'?'<button class="sc" data-a="csvall">Итог в CSV</button>':'')+'<button class="sc" data-a="notif">Уведомления в браузере</button><button class="sc" data-a="logout">Выйти</button></div>';
  h+='<section class="hero"><div><p class="k">Ключей на месте во всех городках</p><h1>'+nf(H)+'<small>из '+nf(E)+'</small></h1><p class="mu" style="margin:0">'+pc+'% от нормы'+(B?'. Комнат не 5/5: '+nf(B):'')+'.</p></div>'+ring(Math.min(100,pc))+'<div class="acts"><button class="pr" data-a="xall">Excel по всем городкам</button></div></section>';
  h+='<div class="card"><h3>Где сейчас ключи</h3><div class="stk">'+W.map((v,i)=>'<i class="c'+i+'" style="flex:'+(v||.01)+'"></i>').join('')+'</div><div class="lg">'+W.map((v,i)=>'<span><i class="c'+i+'"></i>'+nm[i]+' <b>'+nf(v)+'</b></span>').join('')+'</div></div>';
  h+='<h3 class="gt">По городкам</h3><div class="cmpg">'+Object.keys(CAMPS).map(k=>{const a=all[k];if(!a)return '<div class="cmp"><div class="bt"><b>'+esc(CAMPS[k].name)+'</b></div><p class="mu">Данных пока нет: городок ещё не открывали.</p></div>';
   const p=a.exp?Math.min(100,Math.round(a.have/a.exp*100)):0,d=a.have-a.exp,upd=a.updated&&a.updated.toDate?a.updated.toDate().toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
   return '<div class="cmp'+(k==CAMP.id?' me':'')+'"><div class="bt"><b>'+esc(a.name)+'</b>'+(a.bad?pill('wa',a.bad+' не 5/5'):pill('ok','всё на месте'))+'</div><div class="bnum">'+nf(a.have)+'<small> / '+nf(a.exp)+'</small></div><div class="bar"><i style="width:'+p+'%"></i></div>'
   +'<div class="lg">'+(a.W||[]).map((v,i)=>'<span><i class="c'+i+'"></i>'+nm[i]+' <b>'+nf(v)+'</b></span>').join('')+'</div>'
-  +'<p class="mu" style="margin:12px 0 0;font-size:14px">'+a.rooms+' комнат · '+(d>0?'лишних '+nf(d):d<0?'не хватает '+nf(-d):'ровно по норме')+(a.svc?' · служебные '+a.svc:'')+'<br>'+(a.last?'Последняя инвентаризация: '+fmt(a.last):'Инвентаризаций пока не было')+(a.ses?' · идёт сейчас':'')+(upd?'<br>Обновлено: '+upd:'')+'</p>'
-  +'<details><summary>По блокам</summary><table>'+(a.blocks||[]).map(b=>'<tr><td>'+esc(b.id)+'<td>'+b.h+' / '+b.e+(b.bad?' · '+b.bad+' не 5/5':'')).join('')+'</table></details></div>'}).join('')+'</div>';
+  +'<p class="mu" style="margin:12px 0 0;font-size:14px">'+a.rooms+' комнат · '+(d>0?'лишних '+nf(d):d<0?'не хватает '+nf(-d):'ровно по норме')+(a.svc?' · служебные '+a.svc:'')+'<br>'+(a.last?'Последняя инвентаризация: '+fmt(a.last)+' ('+dAgo(a.last)+')':'Инвентаризаций пока не было')+(a.ses?' · идёт сейчас':'')+(upd?'<br>Обновлено: '+upd:'')+'</p>'
+  +(ROLE=='admin'&&k!=CAMP.id?'<div class="acts" style="margin-top:12px"><button class="pr" data-a="admcamp" data-cp="'+k+'">Открыть подробно</button></div>':'')+'<details><summary>По блокам</summary><table>'+(a.blocks||[]).map(b=>'<tr><td>'+esc(b.id)+'<td>'+b.h+' / '+b.e+(b.bad?' · '+b.bad+' не 5/5':'')).join('')+'</table></details></div>'}).join('')+'</div>';
  return h}
 function mkX(sh){const te=new TextEncoder(),F=(n,s)=>{const raw=te.encode(s);return{name:n,m:0,t:0,d:33,crc:crc(raw),us:raw.length,raw}},X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',N='xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"',RN='http://schemas.openxmlformats.org/officeDocument/2006/relationships',RP='xmlns="http://schemas.openxmlformats.org/package/2006/relationships"',nm=(s,i)=>esc(String(s).replace(/[\[\]:*?\/\\]/g,' ').slice(0,31)||'Лист'+(i+1));
  const E=[F('[Content_Types].xml',X+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+sh.map((s,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('')+'</Types>'),
@@ -452,7 +466,9 @@ async function loadADR(f){try{
  S.adr={at:new Date().toISOString(),name:f.name};save();render();toast('Поле «Гость» обновлено: '+n+' комнат')}
  catch(err){alert('Не удалось прочитать файл: '+err.message)}}
 $('#adr').onchange=e=>{const f=e.target.files[0];if(f)loadADR(f);e.target.value=''};
-async function logout(){try{if(svT){clearTimeout(svT);await push()}}catch(e){}if(unsubS)unsubS();await auth.signOut()}
+async function logout(){try{if(svT){clearTimeout(svT);await push()}}catch(e){}if(unsubS)unsubS();if(unsubN)unsubN();await auth.signOut()}
+/* Кто в каком городке и кто руководитель. Те же адреса прописаны в firestore.rules — менять в обоих местах. */
+const ACCOUNTS={'permanent@gmail.com':{camp:'permanent',role:'user'},'turan@gmail.com':{camp:'turan',role:'admin'},'kerege@gmail.com':{camp:'kereg',role:'user'}};
 function authInit(){
  if(!firebaseConfig.apiKey||firebaseConfig.apiKey=='ВСТАВЬТЕ'){$('#lerr').textContent='Не вписан firebaseConfig в начале скрипта.';$('#lb').disabled=true;return}
  firebase.initializeApp(firebaseConfig);auth=firebase.auth();db=firebase.firestore();
@@ -462,11 +478,11 @@ function authInit(){
   catch(x){$('#lerr').textContent=({'auth/invalid-credential':'Неверный логин или пароль','auth/invalid-email':'Неверный формат e-mail','auth/too-many-requests':'Слишком много попыток, подождите'})[x.code]||('Ошибка входа: '+(x.code||x.message))}
   $('#lb').disabled=false};
  auth.onAuthStateChanged(async u=>{
-  if(!u){S=null;USER=null;CAMP=null;$('#main').innerHTML='';$('#nav').innerHTML='';$('#ses').innerHTML='';$('#lp').value='';$('#lgn').style.display='grid';return}
+  if(!u){S=null;USER=null;CAMP=null;ROLE='user';NOTES=[];ADM={};V={t:'home'};$('#main').innerHTML='';$('#nav').innerHTML='';$('#ses').innerHTML='';$('#lp').value='';$('#lgn').style.display='grid';return}
   USER=u;$('#lerr').textContent='';
-  try{const p=await db.collection('users').doc(u.uid).get();
-   if(!p.exists||!CAMPS[p.data().camp]){$('#lgn').style.display='grid';$('#lerr').textContent='Для этого логина не назначен городок. Обратитесь к администратору.';await auth.signOut();return}
-   CAMP=CAMPS[p.data().camp];setSy('Загрузка…');await loadCamp();watchSumm();
+  try{const acc=ACCOUNTS[(u.email||'').toLowerCase()];
+   if(!acc){$('#lgn').style.display='grid';$('#lerr').textContent='Для этого логина не назначен городок. Обратитесь к администратору.';await auth.signOut();return}
+   CAMP=CAMPS[acc.camp];ROLE=acc.role;setSy('Загрузка…');await loadCamp();watchSumm();watchNotes();
    $('#lgn').style.display='none';V={t:'home'};setSy('Загружено','ok');render();
    if(S.hist&&S.hist.some(h=>!h._id))save()}
   catch(e){console.error(e);$('#lgn').style.display='grid';$('#lerr').textContent='Не удалось загрузить данные: '+(e.code||e.message);await auth.signOut()}})}
@@ -482,6 +498,59 @@ function fx(){const k=V.t+'|'+(V.id||'')+'|'+(CAMP?CAMP.id:''),m=$('#main'),ch=k
 document.addEventListener('pointermove',e=>{const t=e.target.closest&&e.target.closest('.bc,.card,.cmp');if(t){const r=t.getBoundingClientRect();t.style.setProperty('--mx',e.clientX-r.left+'px');t.style.setProperty('--my',e.clientY-r.top+'px')}},{passive:true});
 addEventListener('scroll',()=>document.body.classList.toggle('scrolled',scrollY>6),{passive:true});
 
+/* ================= РУКОВОДИТЕЛЬ: задания, просмотр городков ================= */
+const NOTE_K={inventory:'Провести инвентаризацию',other:'Сообщение'};
+const dAgo=d=>{const n=Math.round((Date.now()-new Date(d+'T00:00:00'))/864e5);return n<=0?'сегодня':n+' дн. назад'};
+const left=due=>{const n=Math.round((new Date(due+'T00:00:00')-new Date(ymd(new Date())+'T00:00:00'))/864e5);return n<0?'просрочено на '+(-n)+' дн.':n==0?'срок сегодня':'осталось '+n+' дн.'};
+function noteSt(n){if(n.done)return['ok','выполнено'];if(n.due&&n.due<ymd(new Date()))return['er','просрочено'];if(n.seen)return['wa','прочитано'];return['','отправлено']}
+function banner(){if(!CAMP)return'';const l=NOTES.filter(n=>n.camp==CAMP.id&&!n.done);if(!l.length)return'';
+ return l.map(n=>{const st=noteSt(n);return '<div class="card nb'+(st[0]=='er'?' er':'')+'"><div><b>'+NOTE_K[n.kind||'other']+(n.due?' до '+fmt(n.due):'')+'</b> '+(n.due?pill(st[0]=='er'?'er':'wa',left(n.due)):'')+(n.text?'<p>'+esc(n.text)+'</p>':'')+'<span class="mu" style="font-size:13px">От: '+esc(n.by||'руководителя')+'</span></div>'+(n.seen?'':'<button class="sc" data-a="seen" data-nid="'+n.id+'">Прочитано</button>')+'</div>'}).join('')}
+let notesInit=false;
+function watchNotes(){if(unsubN)unsubN();notesInit=false;const col=db.collection('notices'),q=ROLE=='admin'?col:col.where('camp','==',CAMP.id);
+ unsubN=q.onSnapshot(s=>{NOTES=s.docs.map(d=>Object.assign({id:d.id},d.data()));NOTES.sort((a,b)=>((b.created&&b.created.seconds)||9e9)-((a.created&&a.created.seconds)||9e9));
+  if(notesInit)s.docChanges().forEach(c=>{const n=c.doc.data();if(c.type=='added'&&n.camp==CAMP.id&&!c.doc.metadata.hasPendingWrites&&window.Notification&&Notification.permission=='granted'){try{new Notification('Ключи: '+NOTE_K[n.kind||'other'],{body:(n.due?'Срок: '+fmt(n.due)+'. ':'')+(n.text||'')})}catch(e){}}});
+  notesInit=true;const ae=document.activeElement;if(!(ae&&ae.closest&&ae.closest('#nf')))render()},e=>console.warn('notices',e.code))}
+function markDone(){if(!db)return;NOTES.filter(n=>n.camp==CAMP.id&&n.kind=='inventory'&&!n.done).forEach(n=>db.collection('notices').doc(n.id).update({done:true,seen:true,doneAt:firebase.firestore.FieldValue.serverTimestamp()}).catch(e=>console.warn(e)))}
+async function sendNote(){const k=$('#nc').value,kind=$('#nk').value,due=$('#nd').value,text=$('#nt').value.trim();
+ if(kind=='inventory'&&!due){toast('Укажите срок');return}
+ const tg=k=='*'?Object.keys(CAMPS):[k];
+ try{for(const c of tg)await db.collection('notices').add({camp:c,kind,due:due||'',text,by:USER.email,created:firebase.firestore.FieldValue.serverTimestamp(),seen:false,done:false});toast('Отправлено: '+tg.length)}
+ catch(e){toast('Ошибка: '+(e.code||e.message))}}
+function csvAll(){const L=['Городок;На месте;Норма;Разница;Комнат не 5/5;Гость;Ресепшн;Горничные;Аварийный;Последняя инвентаризация'];
+ Object.keys(CAMPS).forEach(k=>{const a=k==CAMP.id?mySumm():SUMM[k];if(!a)return;L.push([a.name,a.have,a.exp,a.have-a.exp,a.bad,...(a.W||[0,0,0,0]),a.last||''].join(';'))});
+ dl('itog_'+ymd(new Date())+'.csv','\ufeff'+L.join('\r\n'),'text/csv')}
+async function admLoad(k){ADM[k]=null;render();
+ try{const ref=db.collection('camps').doc(k),sn=await ref.get();
+  if(!sn.exists){ADM[k]={ok:true,empty:true}}
+  else{const st=JSON.parse(sn.data().json),hs=await ref.collection('hist').orderBy('at').get();st.hist=[];hs.forEach(d=>st.hist.push(JSON.parse(d.data().json)));ADM[k]={ok:true,st}}}
+ catch(e){ADM[k]={ok:true,err:e.code||e.message}}
+ render()}
+function vAdm(){if(ROLE!='admin')return'';if(V.cp)return admCamp(V.cp);
+ const ids=Object.keys(CAMPS),d7=new Date();d7.setDate(d7.getDate()+7);
+ let h='<div class="tb"><h2>Руководитель</h2><span class="mu">контроль городков и задания</span></div>';
+ h+='<div class="card" id="nf"><h3>Новое задание</h3><div class="frm"><select id="nc"><option value="*">Все городки</option>'+ids.map(k=>'<option value="'+k+'">'+esc(CAMPS[k].name)+'</option>').join('')+'</select><select id="nk"><option value="inventory">Провести инвентаризацию</option><option value="other">Сообщение</option></select><label class="mu">Срок <input id="nd" type="date" value="'+ymd(d7)+'"></label></div><textarea id="nt" rows="2" placeholder="Комментарий (необязательно)"></textarea><div class="acts" style="margin-top:12px"><button class="pr" data-a="sendnote">Отправить</button></div></div>';
+ h+='<h3 class="gt">Городки</h3><div class="cmpg">'+ids.map(k=>{const a=k==CAMP.id?mySumm():SUMM[k];
+  if(!a)return '<div class="cmp"><div class="bt"><b>'+esc(CAMPS[k].name)+'</b></div><p class="mu">Данных пока нет.</p></div>';
+  const stale=a.last?Math.round((Date.now()-new Date(a.last+'T00:00:00'))/864e5):null;
+  return '<div class="cmp"><div class="bt"><b>'+esc(a.name)+'</b>'+(a.bad?pill('wa',a.bad+' не 5/5'):pill('ok','всё на месте'))+'</div><div class="bnum">'+nf(a.have)+'<small> / '+nf(a.exp)+'</small></div><p class="mu" style="margin:0 0 12px;font-size:14px">'+(a.last?'Инвентаризация: '+fmt(a.last)+' ('+dAgo(a.last)+')':'Инвентаризаций не было')+(stale!=null&&stale>30?' '+pill('er','давно'):'')+'</p>'+(k==CAMP.id?'<button class="sc" data-v="home">Мой городок</button>':'<button class="pr" data-a="admcamp" data-cp="'+k+'">Открыть подробно</button>')+'</div>'}).join('')+'</div>';
+ h+='<h3 class="gt">Отправленные задания</h3>'+(NOTES.length?'<div class="w"><table class="ro"><thead><tr><th>Городок<th>Задание<th>Срок<th>Статус<th></thead>'+NOTES.map(n=>{const st=noteSt(n);return '<tr><td>'+esc((CAMPS[n.camp]||{}).name||n.camp)+'<td>'+NOTE_K[n.kind||'other']+(n.text?'<div class="mu" style="font-size:13px">'+esc(n.text)+'</div>':'')+'<td>'+(n.due?fmt(n.due):'—')+'<td>'+pill(st[0],st[1])+(n.doneAt&&n.doneAt.toDate?'<div class="mu" style="font-size:12px">'+n.doneAt.toDate().toLocaleDateString('ru-RU')+'</div>':'')+'<td><button class="sc er" data-a="delnote" data-nid="'+n.id+'">Удалить</button>'}).join('')+'</table></div>':'<p class="empty">Заданий пока не было.</p>');
+ return h}
+function admCamp(k){const c=CAMPS[k],A=ADM[k];
+ let h='<div class="tb"><button class="gh" data-a="admback">Назад</button><h2>'+esc(c.name)+'</h2><span class="mu">только просмотр</span><span class="sp"></span><button class="sc" data-a="admref" data-cp="'+k+'">Обновить</button></div>';
+ if(!A)return h+'<p class="empty">Загрузка…</p>';
+ if(A.err)return h+'<p class="empty">Нет доступа или ошибка: '+esc(A.err)+'</p>';
+ if(A.empty)return h+'<p class="empty">Этот городок ещё ни разу не открывали, данных нет.</p>';
+ const st=A.st,tot=id=>{const a=st.c[id]||[0,0,0,0];return a[0]+a[1]+a[2]+a[3]};
+ let H=0,E=0,B=0;const bs=c.D.map(b=>{const mf=b.id=='MF';let hh=0,bad=0;b.rooms.forEach(r=>{const t=tot(b.id+'-'+r.n);hh+=t;if(!mf&&t!=NORM)bad++});if(!mf){H+=hh;E+=b.rooms.length*NORM;B+=bad}return{b,mf,h:hh,e:mf?0:b.rooms.length*NORM,bad}});
+ const bl=bs.find(x=>x.b.id==V.bl)||bs.find(x=>x.bad)||bs[0],ob=V.ab!==false&&bl.bad>0;
+ h+='<section class="hero" style="padding-top:18px"><div><p class="k">Ключей на месте</p><h1>'+nf(H)+'<small>из '+nf(E)+'</small></h1><p class="mu" style="margin:8px 0 0">Комнат не 5/5: '+nf(B)+(st.ses?'. Сейчас идёт инвентаризация.':'.')+'</p></div></section>';
+ h+='<div class="tb"><select id="admsel" aria-label="Блок">'+bs.map(x=>'<option value="'+esc(x.b.id)+'"'+(x==bl?' selected':'')+'>'+esc(x.b.id)+' — '+x.h+(x.e?'/'+x.e:'')+(x.bad?', не 5/5: '+x.bad:'')+'</option>').join('')+'</select>'+(bl.bad?'<button class="chip'+(ob?' on':'')+'" data-a="admbad">Только не 5/5 ('+bl.bad+')</button>':'')+'</div>';
+ let L=bl.b.rooms;if(ob)L=L.filter(r=>tot(bl.b.id+'-'+r.n)!=NORM);
+ h+=(L.length?'<div class="w"><table class="ro">'+HEAD+L.map(r=>{const id=bl.b.id+'-'+r.n,a=st.c[id]||[0,0,0,0],t=tot(id),m=(st.m||{})[id]||{lock:r.lock,code:r.code},d=NORM-t;
+  return '<tr><td class="rn">'+r.n+'<td>'+(esc(m.lock)||'не указана')+(m.lock=='KALE'&&m.code?' '+esc(m.code):'')+(r.name?'<div class="mu" style="font-size:13px">'+esc(r.name)+'</div>':'')+(st.n&&st.n[id]?'<div class="mu" style="font-size:13px">'+esc(st.n[id])+'</div>':'')+a.map(v=>'<td>'+v).join('')+'<td class="sm">'+(bl.mf?pill('',t+' шт.'):d>0?pill('wa','не хватает '+d):d<0?pill('er','лишних '+(-d)):pill('ok','5/5'))}).join('')+'</table></div>':'<p class="empty">В этом блоке всё на месте.</p>');
+ const hs=st.hist||[];h+='<h3 class="gt">История инвентаризаций</h3>'+(hs.length?hs.slice().reverse().map(x=>'<div class="card" style="padding:16px 22px"><b>'+fmt(x.due)+'</b> '+pill(x.issues&&x.issues.length?'wa':'ok',x.issues&&x.issues.length?x.issues.length+' комн. не 5/5':'без расхождений')+' <span class="mu">'+x.have+' из '+x.exp+' ключей</span></div>').join(''):'<p class="empty">Завершённых инвентаризаций пока нет.</p>');
+ return h}
+document.addEventListener('change',e=>{if(e.target.id=='admsel'){V.bl=e.target.value;render()}});
 authInit();
 
 </script></body></html>
