@@ -440,11 +440,11 @@ async function push(){if(pushing){again=true;return}pushing=true;
  catch(e){console.error(e);setSy('Не сохранено: '+(e.code||e.message),'er')}
  pushing=false;if(again){again=false;push()}}
 async function loadCamp(){const ref=db.collection('camps').doc(CAMP.id);let snap=await ref.get(),st=null,fresh=false;
- if(snap.exists)st=JSON.parse(snap.data().json);
- else{ /* первый вход: для Перманента забираем данные, накопленные в этом браузере раньше */
+ const dj=snap.exists&&snap.data()&&snap.data().json;if(dj){try{st=JSON.parse(dj)}catch(e){st=null;console.warn('битый документ городка',e)}}
+ if(!st){ /* первый вход: для Перманента забираем данные, накопленные в этом браузере раньше */
   if(CAMP.id=='permanent'){try{const o=localStorage.getItem('keys_inv_v2');if(o){st=JSON.parse(o);(st.hist||[]).forEach(h=>delete h._id)}}catch(e){}}
   fresh=true}
- const hs=await ref.collection('hist').orderBy('at').get(),hist=[];hs.forEach(d=>{const o=JSON.parse(d.data().json);o._id=d.id;hist.push(o)});
+ const hs=await ref.collection('hist').orderBy('at').get(),hist=[];hs.forEach(d=>{try{const o=JSON.parse(d.data().json);o._id=d.id;hist.push(o)}catch(e){console.warn('битая запись истории',d.id)}});
  D=CAMP.D;R=[];D.forEach(b=>b.rooms.forEach(r=>R.push({id:b.id+'-'+r.n,b:b.id,r})));
  S=st||init();if(st)S.hist=st.hist&&!hist.length?st.hist:hist;
  mig();
@@ -612,7 +612,7 @@ function csvAll(){const L=['Городок;На месте;Норма;Разни
  dl('itog_'+ymd(new Date())+'.csv','\ufeff'+L.join('\r\n'),'text/csv')}
 async function admLoad(k){ADM[k]=null;render();
  try{const ref=db.collection('camps').doc(k),sn=await ref.get();
-  if(!sn.exists){ADM[k]={ok:true,empty:true}}
+  if(!sn.exists||!sn.data()||!sn.data().json){ADM[k]={ok:true,empty:true}}
   else{const st=JSON.parse(sn.data().json),hs=await ref.collection('hist').orderBy('at').get();st.hist=[];hs.forEach(d=>st.hist.push(JSON.parse(d.data().json)));ADM[k]={ok:true,st,log:await fetchLog(k)}}}
  catch(e){ADM[k]={ok:true,err:e.code||e.message}}
  render()}
