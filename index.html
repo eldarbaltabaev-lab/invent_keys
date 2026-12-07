@@ -335,7 +335,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-go]
  else if(d.f)V.f=d.f
  else if(d.a=='nav')V={t:'block',id:d.id,f:V.f,m:V.m}
  else if(d.a=='theme')setTheme(d.t)
- else if(d.a=='start'){logEv('ses','Начата инвентаризация');S.ses={due:ymd(new Date()),start:new Date().toISOString(),ok:{},dd:1};R.forEach(x=>{if(!isSvc(x.b)){S.c[x.id][2]=1;S.c[x.id][3]=1}});save()}
+ else if(d.a=='start')startSes()
  else if(d.a=='finish')finish();
  else if(d.a=='admcamp'){V={t:'adm',cp:d.cp};admLoad(d.cp);scrollTo(0,0)}
  else if(d.a=='admback'){V={t:'adm'};scrollTo(0,0)}
@@ -349,8 +349,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-go]
  else if(d.a=='regs'){V.s=d.sub;if(d.sub=='log')loadLog()}
  else if(d.a=='logf')V.lf=d.lf
  else if(d.a=='lostadd')addLost()
- else if(d.a=='lostdel'){if(confirm('Удалить запись об утере?')){const e=S.lost.find(x=>x.id==d.eid);S.lost=S.lost.filter(x=>x.id!=d.eid);if(e)logEv('lost','Запись об утере удалена',e.room);save()}}
- else if(d.a=='lostrepl'){const e=S.lost.find(x=>x.id==d.eid);if(e){e.repl=!e.repl;logEv('lost',e.repl?'Замок заменён':'Отметка о замене снята',e.room);save()}}
+ else if(d.a=='lostdel'){if(confirm('Удалить запись об утере? Если ключ был вычтен из счёта и не заменён, он вернётся в счёт.'))delLost(d.eid)}
+ else if(d.a=='lostrepl')toggleRepl(d.eid)
  else if(d.a=='lostact')showAct(d.eid)
  else if(d.a=='lostcsv')csvLost()
  else if(d.a=='mvadd')addMv()
@@ -675,13 +675,26 @@ function vReg(){const s=V.s||'lost',out=S.mv.filter(x=>!x.back);
   const bk=S.mv.filter(x=>x.back).slice(-30).reverse();
   if(bk.length)h+='<h3 class="gt">Возвращено</h3><div class="w"><table class="ro"><thead><tr><th>Выдано<th>Вернули<th>Где<th>Ключ<th>Шт.<th>Кто брал<th></thead>'+bk.map(e=>'<tr><td>'+fmt(e.at)+'<td>'+fmt(e.back)+'<td>'+esc(e.room)+'<td>'+KO[e.kind]+'<td>'+e.qty+'<td>'+esc(e.to)+'<td><button class="sc er" data-a="mvdel" data-eid="'+e.id+'">Удалить</button>').join('')+'</table></div>';
   return h}
- h+='<div class="card" id="rf"><h3>Зарегистрировать утерю</h3><div class="frm"><input id="lsd" type="date" value="'+ymd(new Date())+'"><input id="lsr" placeholder="Комната, например A1-101" size="18"><select id="lsk">'+KO.map((k,i)=>'<option value="'+i+'">'+k+'</option>').join('')+'</select><input id="lsq" type="number" min="1" max="9" value="1" style="width:70px"><select id="lsc">'+['Утеря гостем','Утеря сотрудником','Поломка','Кража','Другое'].map(x=>'<option>'+x+'</option>').join('')+'</select><input id="lsw" placeholder="Кто (ФИО)"></div><input id="lsn" placeholder="Комментарий" style="width:100%;margin-bottom:10px"><div class="frm"><label class="mu"><input type="checkbox" id="lsx" checked> вычесть из счёта комнаты</label><label class="mu"><input type="checkbox" id="lsl"> замок заменён</label></div><div class="acts"><button class="pr" data-a="lostadd">Записать</button><button class="sc" data-a="lostcsv">В CSV</button></div></div>';
+ h+='<div class="card" id="rf"><h3>Зарегистрировать утерю</h3><div class="frm"><input id="lsd" type="date" value="'+ymd(new Date())+'"><input id="lsr" placeholder="Комната, например A1-101" size="18"><select id="lsk">'+KO.map((k,i)=>'<option value="'+i+'">'+k+'</option>').join('')+'</select><input id="lsq" type="number" min="1" max="9" value="1" style="width:70px"><select id="lsc">'+['Утеря гостем','Утеря сотрудником','Поломка','Кража','Другое'].map(x=>'<option>'+x+'</option>').join('')+'</select><input id="lsw" placeholder="Кто (ФИО)"></div><input id="lsn" placeholder="Комментарий" style="width:100%;margin-bottom:10px"><div class="frm"><label class="mu"><input type="checkbox" id="lsx" checked> вычесть из счёта комнаты</label><label class="mu"><input type="checkbox" id="lsl"> ключ уже заменён (вернуть в счёт)</label></div><div class="acts"><button class="pr" data-a="lostadd">Записать</button><button class="sc" data-a="lostcsv">В CSV</button></div></div>';
  h+='<h3 class="gt">Утерянные ключи ('+S.lost.length+')</h3>'+(S.lost.length?'<div class="w"><table class="ro"><thead><tr><th>Дата<th>Где<th>Ключ<th>Шт.<th>Причина<th>Замок<th></thead>'+S.lost.slice().reverse().map(e=>'<tr><td>'+fmt(e.at)+'<td>'+esc(e.room)+'<td>'+KO[e.kind]+'<td>'+e.qty+'<td>'+esc(e.why)+(e.who?'<div class="mu" style="font-size:13px">'+esc(e.who)+'</div>':'')+(e.note?'<div class="mu" style="font-size:13px">'+esc(e.note)+'</div>':'')+'<td><button class="'+(e.repl?'sc':'pr')+'" data-a="lostrepl" data-eid="'+e.id+'">'+(e.repl?'заменён':'не заменён')+'</button><td><button class="sc" data-a="lostact" data-eid="'+e.id+'">Акт</button> <button class="sc er" data-a="lostdel" data-eid="'+e.id+'">Удалить</button>').join('')+'</table></div>':'<p class="empty">Утерь не зарегистрировано.</p>');
  return h}
+
+/* ---- утери: связь со счётом комнаты ---- */
+const lostOpen=(id,k)=>S.lost.some(e=>e.room==id&&e.kind==k&&!e.repl);
+const dedOf=e=>e.ded==null?e.qty:e.ded;
+function startSes(){logEv('ses','Начата инвентаризация');S.ses={due:ymd(new Date()),start:new Date().toISOString(),ok:{},dd:1};
+ R.forEach(x=>{if(isSvc(x.b))return;if(!lostOpen(x.id,2))S.c[x.id][2]=1;if(!lostOpen(x.id,3))S.c[x.id][3]=1});save()}
+function toggleRepl(id){const e=S.lost.find(x=>x.id==id);if(!e)return;e.repl=!e.repl;
+ const a=S.c[e.room],d=dedOf(e);let ex='';
+ if(d&&a&&e.kind<4){const o=a[e.kind];a[e.kind]=e.repl?Math.min(9,o+d):Math.max(0,o-d);logCnt(e.room,e.kind,o,a[e.kind]);ex=' (счёт '+o+' → '+a[e.kind]+')'}
+ logEv('lost',(e.repl?'Ключ заменён, возвращён в счёт':'Отметка о замене снята')+ex,e.room);save()}
+function delLost(id){const e=S.lost.find(x=>x.id==id);if(!e)return;
+ if(!e.repl){const a=S.c[e.room],d=dedOf(e);if(d&&a&&e.kind<4){const o=a[e.kind];a[e.kind]=Math.min(9,o+d);logCnt(e.room,e.kind,o,a[e.kind])}}
+ S.lost=S.lost.filter(x=>x.id!=id);logEv('lost','Запись об утере удалена',e.room);save()}
 function addLost(){const room=normRoom($('#lsr').value),k=+$('#lsk').value,q=Math.max(1,Math.min(99,+$('#lsq').value||1)),why=$('#lsc').value,w=$('#lsw').value.trim(),note=$('#lsn').value.trim(),at=$('#lsd').value||ymd(new Date());
  if(!room){toast('Укажите комнату или место');return}
- S.lost.push({id:uid(),at,room,kind:k,qty:q,why,who:w,note,repl:!!$('#lsl').checked,by:who()});
- let ex='';if($('#lsx').checked&&k<4&&S.c[room]){const o=S.c[room][k];S.c[room][k]=Math.max(0,o-q);logCnt(room,k,o,S.c[room][k]);ex=' (счёт '+o+' → '+S.c[room][k]+')'}
+ const le={id:uid(),at,room,kind:k,qty:q,why,who:w,note,repl:!!$('#lsl').checked,ded:0,by:who()};S.lost.push(le);
+ let ex='';if($('#lsx').checked&&k<4&&S.c[room]){const o=S.c[room][k];S.c[room][k]=Math.max(0,o-q);le.ded=o-S.c[room][k];if(le.repl)S.c[room][k]=Math.min(9,S.c[room][k]+le.ded);logCnt(room,k,o,S.c[room][k]);ex=' (счёт '+o+' → '+S.c[room][k]+')'}
  logEv('lost','Утеря: '+q+' × '+KO[k]+', '+why+(w?', '+w:'')+ex,room);save();toast('Записано')}
 function addMv(){const rv=$('#mvr').value.trim(),room=S.c[normRoom(rv)]?normRoom(rv):rv,k=+$('#mvk').value,q=Math.max(1,Math.min(99,+$('#mvq').value||1)),to=$('#mvw').value.trim(),why=$('#mvp').value.trim(),at=$('#mvd').value||ymd(new Date());
  if(!room||!to){toast('Укажите, что выдано и кому');return}
