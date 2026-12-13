@@ -123,7 +123,7 @@ td{padding:8px 12px;border-top:1px solid var(--ln);white-space:nowrap;vertical-a
 thead+tbody tr:first-child td{border-top:0}
 tbody tr:hover td{background:var(--s2)}
 .w td:first-child,.w th:first-child{position:sticky;left:0;z-index:1;background:var(--sf)}.w th:first-child{background:var(--s2)}.w tbody tr:hover td:first-child{background:var(--s2)}
-.rn{font-weight:500;font-size:17px;color:var(--ac);width:1%}.nm{color:var(--mu);font-size:13px}
+.rn{font-weight:500;font-size:17px;color:var(--ac);width:1%}.nm{color:var(--mu);font-size:13px}.adrl{max-width:340px;line-height:1.35}.adrn{color:#b45309;font-weight:600}[data-mode=dark] .adrn{color:#f5a524}
 .nt{display:block;margin-top:4px;width:100%;min-width:160px;border:0;border-bottom:1px solid var(--ln);background:none;color:var(--mu);font:inherit;font-size:13px;padding:3px 0}
 .nt:focus{outline:0;border-color:var(--ac);color:var(--ink)}
 select,.cd,.add input{padding:7px 12px;min-height:34px;border:1px solid var(--in);border-bottom-color:var(--mu);border-radius:6px;background:var(--sf);color:var(--ink);font:inherit;font-size:14px}
@@ -266,7 +266,7 @@ function bcell(x){const l=lk(x),o=[''].concat(S.br);if(l.lock&&!S.br.includes(l.
 const leg=()=>'<div class="leg">'+S.br.slice(0,9).map((b,i)=>'<span><b>'+(i+1)+'</b>'+esc(b)+'</span>').join('')+'<span><b>0</b>не указана</span></div>';
 const sumH=x=>{const t=sum(S.c[x.id]),d=NORM-t,mf=isSvc(x.b);return dots(t,mf)+(mf?pill('',t+' шт.'):d>0?pill('wa','не хватает '+d):d<0?pill('er','лишних '+(-d)):pill('ok','5/5'))};
 function rows(list,full){const on=!!S.ses;return list.map(x=>{const id=x.id,a=S.c[id];
- return '<tr><td class="rn">'+(full?id:x.r.n)+'<td class="bk">'+bcell(x)+(x.r.name?'<div class="nm">'+esc(x.r.name)+'</div>':'')+'<input class="nt" data-n="'+id+'" placeholder="Заметка к комнате" value="'+esc(S.n[id]||'')+'">'+a.map((v,k)=>'<td><input class="qn'+(k!=1?' d2':'')+'" type="text" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="'+['Гость','Ресепшн','Горничные','Аварийный'][k]+'" data-q="'+id+'|'+k+'"'+(k!=1?' tabindex="-1"':'')+' value="'+v+'"'+(on?'':' readonly')+'>').join('')+'<td class="sm">'+sumH(x)}).join('')}
+ return '<tr><td class="rn">'+(full?id:x.r.n)+'<td class="bk">'+bcell(x)+(x.r.name?'<div class="nm">'+esc(x.r.name)+'</div>':'')+adrLine(x)+'<input class="nt" data-n="'+id+'" placeholder="Заметка к комнате" value="'+esc(S.n[id]||'')+'">'+a.map((v,k)=>'<td><input class="qn'+(k!=1?' d2':'')+'" type="text" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="'+['Гость','Ресепшн','Горничные','Аварийный'][k]+'" data-q="'+id+'|'+k+'"'+(k!=1?' tabindex="-1"':'')+' value="'+v+'"'+(on?'':' readonly')+'>').join('')+'<td class="sm">'+sumH(x)}).join('')}
 const tip='<p class="hint">Нажмите на поле марки: откроется список марок с номерами. Введите цифру или нажмите на марку. Если у марки есть номер ключа (KALE), курсор перейдёт на него: наберите номер и нажмите Enter. Дальше только ресепшн, затем следующая комната. Гость, горничные и аварийный уже заполнены: чтобы изменить, нажмите на них мышкой или стрелкой. Всё сохраняется сразу.</p>';
 const noSes='<p class="hint">Чтобы менять количество ключей, нажмите «Начать инвентаризацию» вверху.</p>';
 function vBlock(){const i=D.findIndex(x=>x.id==V.id),b=D[i],s=stats(b),f=V.f||'all',mf=isSvc(b.id);let L=R.filter(x=>x.b==b.id);
@@ -286,7 +286,7 @@ function vBr(){const rows=S.br.map(b=>{const n=cnt(b);return '<tr><td><b>'+(S.br
  return '<p class="hint" style="margin-top:0">Марку комнаты меняют в списке блока. Переименование меняет марку во всех комнатах сразу, так можно объединить опечатки.</p><div class="w" style="margin-top:12px"><table><thead><tr><th>Марка<th>Комнат<th></thead>'+rows+'<tfoot><tr><td class="mu">Не указана<td>'+cnt('')+'<td></tfoot></table></div><div class="add"><input id="nb" placeholder="Новая марка"><button class="pr" data-a="addb">Добавить марку</button></div>'}
 function vData0(){return '<div class="card"><b>Отчёт и резервная копия</b><p>Отчёт в Excel: у Перманента по вашему исходному файлу, у остальных городков новый файл со сводкой и листом на каждый блок. Резервную копию скачивайте после каждой инвентаризации. Данные хранятся в браузере этого компьютера, а на второй ПК их переносят копией.</p><div class="acts"><button class="pr" data-a="xlsx">Отчёт в Excel</button><button class="sc" data-a="json">Скачать копию (JSON)</button><button class="sc" data-a="import">Загрузить копию</button><button class="sc" data-a="csv">Все блоки в CSV</button></div></div><div class="card"><b>Начать заново</b><p>Обнулит количество ключей и марки во всех комнатах и удалит историю. Блоки и список марок останутся.</p><button class="sc er" data-a="reset">Сбросить всё</button></div>'}
 
-function vData(){const on=document.documentElement.dataset.dense=='on';return '<div class="card"><b>Файл проживания (ADR)</b><p>Из листа «Список ADR» берётся число проживающих в каждой комнате и записывается в поле «Гость». '+(S.adr?'Последняя загрузка: '+esc(S.adr.name)+', '+new Date(S.adr.at).toLocaleString('ru-RU')+'.':'Файл ещё не загружали.')+'</p><button class="pr" data-a="adr">Загрузить файл проживания</button></div>'+vData0()+'<div class="card"><b>Вид таблиц</b><p>Плотный вид помещает больше комнат на экран. Клавиши: «/» — поиск, Ctrl+Z — отменить последнее изменение.</p><div class="acts"><button class="'+(on?'sc':'pr')+'" data-a="dense" data-t="off">Обычный</button><button class="'+(on?'pr':'sc')+'" data-a="dense" data-t="on">Плотный</button></div></div>'}
+function vData(){const on=document.documentElement.dataset.dense=='on';return vAdr()+'<div class="card"><b>Файл проживания (ADR)</b><p>Из листа «Список ADR» берётся число проживающих в каждой комнате и записывается в поле «Гость». '+(S.adr?'Последняя загрузка: '+esc(S.adr.name)+', '+new Date(S.adr.at).toLocaleString('ru-RU')+'.':'Файл ещё не загружали.')+'</p><button class="pr" data-a="adr">Загрузить файл проживания</button></div>'+vData0()+'<div class="card"><b>Вид таблиц</b><p>Плотный вид помещает больше комнат на экран. Клавиши: «/» — поиск, Ctrl+Z — отменить последнее изменение.</p><div class="acts"><button class="'+(on?'sc':'pr')+'" data-a="dense" data-t="off">Обычный</button><button class="'+(on?'pr':'sc')+'" data-a="dense" data-t="on">Плотный</button></div></div>'}
 function navR(){const nk=['hist','data','br','issues','all','adm','reg','cmp'].includes(V.t)?V.t:'home',bl=badL().length;$('#nav').innerHTML=[['home','g','Блоки'],['issues','w','Расхождения'],['hist','h','История'],['reg','b','Учёт'],['br','t','Марки'],['data','d','Данные'],['all','o','Итог ВГ']].concat(ROLE=='admin'?[['adm','s2','Руководитель']]:[]).map(n=>'<button data-v="'+n[0]+'" class="'+(n[0]==nk?'on':'')+'">'+svg(P[n[1]])+'<span>'+n[2]+'</span>'+(n[0]=='issues'&&bl?'<em>'+bl+'</em>':'')+'</button>').join('');placeInd();}
 let LB='';
 function render(){if(!S)return;bpHide();const y=scrollY,nk=['hist','data','br','issues','all','adm','reg','cmp'].includes(V.t)?V.t:'home',bl=badL().length,pc=$('#cs'),sl=pc?pc.scrollLeft:null;
@@ -370,6 +370,10 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-go]
  else if(d.a=='csv')dl('keys_'+(V.t=='block'?V.id:'all')+'_'+ymd(new Date())+'.csv',csv(S.c,V.t=='block'?V.id:''),'text/csv');
  else if(d.a=='hcsv'){const h=S.hist[+d.i];dl('akt_'+h.due+'.csv',csv(h.snap,'',h.m||{}),'text/csv')}
  else if(d.a=='adr')$('#adr').click();
+ else if(d.a=='adrc'){adrLogin();return}
+ else if(d.a=='adrr'){adrLoad().then(()=>toast('Проживание ADR обновлено')).catch(x=>toast('ADR: '+x.message));return}
+ else if(d.a=='adrx'){if(confirm('Отключить проживание ADR в этом браузере?'))adrLogout();return}
+ else if(d.a=='adrg'){const n=adrApply();toast('Поле «Гость» по ADR: изменено комнат '+n)}
   else if(d.a=='xlsx')exportA(S.c,S.m,new Date());
   else if(d.a=='xall')exportAll();
  else if(d.a=='hx'){const h=S.hist[+d.i];exportA(h.snap,h.m||{},new Date(h.at))}
@@ -557,7 +561,40 @@ async function loadADR(f){try{
  S.adr={at:new Date().toISOString(),name:f.name};save();render();toast('Поле «Гость» обновлено: '+n+' комнат')}
  catch(err){alert('Не удалось прочитать файл: '+err.message)}}
 $('#adr').onchange=e=>{const f=e.target.files[0];if(f)loadADR(f);e.target.value=''};
-async function logout(){try{await flushLog()}catch(e){}try{if(svT){clearTimeout(svT);await push()}}catch(e){}if(unsubS)unsubS();if(unsubN)unsubN();await auth.signOut()}
+/* ===== Проживание из ADR — напрямую из базы сайта проживания (Supabase), без файла =====
+   Вход — учётной записью ADR (лучше отдельной, с ролью «просмотр»). Сам ADR не меняется.
+   ФИО жильцов только в памяти этого браузера: в базу ключей (Firestore) не пишутся, хранится лишь число гостей. */
+const ADR_SB={url:'https://icvivxzjqegkmyblohxm.supabase.co',key:'sb_publishable_TNIXU5f0j7TTGeeYAjbopQ_55Rt2mq_'},ADR_PRE={turan:'',permanent:'permanent_',kereg:'kerege_'};
+// «не взял ключ», «не взяла ключи», «ключи не брал», «без ключа» — ключ гостя остался на ресепшн
+const ADR_NOKEY=/без\s+ключ|не\s*(?:взял|взяла|брал|брала|получил|получила|выдан\w*|выдали)\s+(?:\S+\s+)?ключ|ключ\w*\s+не\s*(?:взял|взяла|брал|брала|получил|получила|выда)/i;
+let ADRC=null,ADRG=null,ADRT=null,ADRE='',ADRM='';
+const adrK=k=>{const i=String(k||'').lastIndexOf('|');return i<0?'':String(k).slice(0,i).replace(/[-\s]/g,'').toUpperCase()+'|'+parseInt(String(k).slice(i+1))};
+const adrRid=x=>x.b.replace(/[-\s]/g,'').toUpperCase()+'|'+x.r.n;
+function adrLib(){return window.supabase?Promise.resolve():new Promise((ok,no)=>{const t=document.createElement('script');t.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';t.onload=ok;t.onerror=()=>no(new Error('не загрузилась библиотека Supabase'));document.head.appendChild(t)})}
+async function adrClient(){if(ADRC)return ADRC;await adrLib();ADRC=window.supabase.createClient(ADR_SB.url,ADR_SB.key,{auth:{storageKey:'keys_adr_auth',persistSession:true,autoRefreshToken:true}});return ADRC}
+async function adrStart(){try{const c=await adrClient(),{data}=await c.auth.getSession();if(data&&data.session)await adrLoad()}catch(e){ADRE=e.message}}
+async function adrLogin(){const em=($('#adre')||{}).value||'',pw=($('#adrp')||{}).value||'';ADRM=em.trim();if(!em.trim()||!pw){toast('Введите логин и пароль ADR');return}
+ try{const c=await adrClient(),{error}=await c.auth.signInWithPassword({email:em.trim(),password:pw});if(error)throw error;ADRE='';await adrLoad();logEv('ses','Подключено проживание ADR');toast('Проживание ADR подключено')}
+ catch(e){ADRE=/invalid/i.test(e.message||'')?'Неверный логин или пароль ADR':'Не удалось подключиться: '+(e.message||e);render()}}
+async function adrLogout(){try{const c=await adrClient();await c.auth.signOut()}catch(e){}ADRG=null;clearInterval(ADRT);ADRT=null;render()}
+// жильцы городка: все строки таблицы людей (частями по 1000), кроме выселенных и тех, кто на изоляции
+async function adrLoad(){if(!CAMP)return;const c=await adrClient(),t=ADR_PRE[CAMP.id]+'people',L=[];
+ for(let f=0;;f+=1000){const{data,error}=await c.from(t).select('data').range(f,f+999);if(error){ADRE='ADR: '+error.message;render();return}L.push(...data.map(r=>r.data||{}));if(data.length<1000)break}
+ const map={};let n=0,nk=0;L.forEach(p=>{if(!p||p.gone||p.iso||!p.key)return;const k=adrK(p.key);if(!k)return;const nok=ADR_NOKEY.test(String(p.cmt||''));(map[k]=map[k]||[]).push({n:[p.name,p.sur].filter(Boolean).join(' '),c:String(p.cmt||''),nok,out:p.out||''});n++;if(nok)nk++});
+ const {data:u}=await c.auth.getUser();ADRG={at:new Date(),map,n,nk,who:(u&&u.user&&u.user.email)||''};ADRE='';
+ if(!ADRT)ADRT=setInterval(()=>adrLoad().catch(()=>{}),180000);if(S)render()}
+const adrRoom=x=>ADRG&&!isSvc(x.b)?ADRG.map[adrRid(x)]||[]:null;
+const adrGuests=x=>{const L=adrRoom(x);return L?L.filter(p=>!p.nok).length:null};
+// строка под номером комнаты: кто живёт и пометки («не взял ключ»)
+function adrLine(x){const L=adrRoom(x);if(!L)return'';if(!L.length)return'<div class="nm adrl">ADR: никто не живёт</div>';
+ return '<div class="nm adrl">ADR: '+L.map(p=>(p.nok?'<b class="adrn" title="'+esc(p.c)+'">':'<span title="'+esc(p.c)+'">')+esc(p.n)+(p.c?' · '+esc(p.c):'')+(p.nok?'</b>':'</span>')).join('; ')+(S&&S.c[x.id]&&S.c[x.id][0]!=adrGuests(x)?' <span class="pill wa" title="Гостей с ключом по ADR: живут минус «не взял ключ»">по ADR гостей с ключом: '+adrGuests(x)+'</span>':'')+'</div>'}
+// записать в поле «Гость» число гостей с ключом (живут по ADR минус «не взял ключ»)
+function adrApply(ask){if(!ADRG)return 0;let n=0;R.forEach(x=>{const g=adrGuests(x);if(g==null)return;const a=S.c[x.id],v=Math.min(9,g);if(a[0]!=v){logCnt(x.id,0,a[0],v);a[0]=v;n++}});
+ if(n||!ask){S.adr={at:new Date().toISOString(),name:'ADR напрямую'};save()}return n}
+function vAdr(){const g=ADRG;
+ if(!g)return '<div class="card"><b>Проживание из ADR — напрямую</b><p>Войдите учётной записью сайта проживания ADR (лучше отдельной, с ролью «просмотр»). Тогда в каждой комнате будет видно, кто живёт и пометки вроде «не взял ключи», а при начале инвентаризации поле «Гость» заполнится само: живущие минус те, кто ключ не взял. ФИО хранятся только в этом браузере.</p><div class="frm"><input id="adre" type="email" placeholder="Логин ADR (e-mail)" autocomplete="off" value="'+esc(ADRM)+'"><input id="adrp" type="password" placeholder="Пароль ADR" autocomplete="new-password"></div>'+(ADRE?'<p class="le">'+esc(ADRE)+'</p>':'')+'<div class="acts"><button class="pr" data-a="adrc">Подключить</button></div></div>';
+ return '<div class="card"><b>Проживание из ADR — напрямую</b><p>Подключено'+(g.who?' как '+esc(g.who):'')+'. Живут: <b>'+g.n+'</b>, не взяли ключ: <b>'+g.nk+'</b>. Обновлено '+g.at.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})+', дальше — каждые 3 минуты. При начале инвентаризации поле «Гость» заполняется само.</p>'+(ADRE?'<p class="le">'+esc(ADRE)+'</p>':'')+'<div class="acts"><button class="pr" data-a="adrg">Записать в «Гость» сейчас</button><button class="sc" data-a="adrr">Обновить</button><button class="sc" data-a="adrx">Отключить</button></div></div>'}
+async function logout(){ADRG=null;clearInterval(ADRT);ADRT=null;try{await flushLog()}catch(e){}try{if(svT){clearTimeout(svT);await push()}}catch(e){}if(unsubS)unsubS();if(unsubN)unsubN();await auth.signOut()}
 /* Кто в каком городке и кто руководитель. Те же адреса прописаны в firestore.rules — менять в обоих местах. */
 const ACCOUNTS={'permanent@gmail.com':{camp:'permanent',role:'user'},'turan@gmail.com':{camp:'turan',role:'admin'},'kerege@gmail.com':{camp:'kereg',role:'user'}};
 function authInit(){
@@ -574,7 +611,7 @@ function authInit(){
   try{const acc=ACCOUNTS[(u.email||'').toLowerCase()];
    if(!acc){$('#lgn').style.display='grid';$('#lerr').textContent='Для этого логина не назначен городок. Обратитесь к администратору.';await auth.signOut();return}
    CAMP=CAMPS[acc.camp];ROLE=acc.role;setSy('Загрузка…');await loadCamp();watchSumm();watchNotes();
-   $('#lgn').style.display='none';V={t:'home'};setSy('Загружено','ok');render();
+   $('#lgn').style.display='none';V={t:'home'};setSy('Загружено','ok');render();adrStart();
    if(S.hist&&S.hist.some(h=>!h._id))save()}
   catch(e){console.error(e);$('#lgn').style.display='grid';$('#lerr').textContent='Не удалось загрузить данные: '+(e.code||e.message);await auth.signOut()}})}
 /* ===== оформление: кольцо, док-навигация, эффекты ===== */
@@ -683,7 +720,7 @@ function vReg(){const s=V.s||'lost',out=S.mv.filter(x=>!x.back);
 const lostOpen=(id,k)=>S.lost.some(e=>e.room==id&&e.kind==k&&!e.repl);
 const dedOf=e=>e.ded==null?e.qty:e.ded;
 function startSes(){logEv('ses','Начата инвентаризация');S.ses={due:ymd(new Date()),start:new Date().toISOString(),ok:{},dd:1};
- R.forEach(x=>{if(isSvc(x.b))return;if(!lostOpen(x.id,2))S.c[x.id][2]=1;if(!lostOpen(x.id,3))S.c[x.id][3]=1});save()}
+ R.forEach(x=>{if(isSvc(x.b))return;if(!lostOpen(x.id,2))S.c[x.id][2]=1;if(!lostOpen(x.id,3))S.c[x.id][3]=1});if(ADRG){const n=adrApply(1);logEv('ses','Гости по ADR при начале инвентаризации: изменено комнат '+n)}save()}
 function toggleRepl(id){const e=S.lost.find(x=>x.id==id);if(!e)return;e.repl=!e.repl;
  const a=S.c[e.room],d=dedOf(e);let ex='';
  if(d&&a&&e.kind<4){const o=a[e.kind];a[e.kind]=e.repl?Math.min(9,o+d):Math.max(0,o-d);logCnt(e.room,e.kind,o,a[e.kind]);ex=' (счёт '+o+' → '+a[e.kind]+')'}
